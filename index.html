@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>WFO Compliance Tool</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root { color-scheme: light; }
+    
+  
+    .container { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px; }
+    .card { background:#fff; border-radius:16px; box-shadow:0 10px 30px rgba(0,0,0,.08); width:100%; max-width:780px; }
+    .card-body { padding:24px; }
+
+    /* ===== Fixed Global Header ===== */
+    .global-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      background: #e20074;
+      height: 75px;                /* reduced height */
+      border-bottom: 2px solid #b3005f;
+      display: flex;
+      align-items: center;
+      padding-left: 10px;          /* reduced left padding */
+      box-sizing: border-box;
+      z-index: 2000;
+    }
+
+    /* The T-Systems logo image */
+    .t-logo {
+      height: 55px;                /* reduce or increase based on your image */
+      width: auto;
+      display: block;
+      margin: 0;                   /* remove extra space around the image */
+    }
+
+
+    /* Make room under header */
+    body {
+      padding-top: 10px;
+      margin: 0;
+      background: #ffffff;
+    }
+    /* Background image only behind the main content (excluding header/footer) */
+    .main-area {
+      min-height: calc(100vh - 140px); /* adjusts for header+footer height */
+      background: 
+          linear-gradient(rgba(255,255,255,0.40), rgba(255,255,255,0.40)),
+          url('TsystemsOffice.jpg') center/cover no-repeat;
+      padding-top: 80px;
+      padding-bottom: 20px;
+    }
+
+    /* ===== Global Footer ===== */
+    
+	.global-footer {
+	  width: 100%;
+	  display: flex;
+	  justify-content: space-between;  /* left & right alignment */
+	  align-items: center;
+	  padding: 20px 25px;
+	  font-size: 13px;
+	  font-weight: 600;
+	  color: #ffffff;
+	  background: linear-gradient(90deg, #b3005f, #d0006f, #b3005f);
+	  letter-spacing: 0.3px;
+	  box-sizing: border-box;
+	}
+
+	
+	.footer-right {
+	  font-weight: 700;
+	  opacity: 0.9;
+	}
+
+      
+    .additional-notes {
+      margin-top: 25px;
+      background: #ffffffcc; /* white with slight transparency */
+      border: 1px solid #e5e7eb;
+      padding: 16px 20px;
+      border-radius: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+
+    .additional-notes h2 {
+      margin: 0 0 10px;
+      font-size: 19px;
+      font-weight: 800;
+      color: #333;
+    }
+
+    .additional-notes ul {
+      margin: 0;
+      padding-left: 0;    /* remove original indentation */
+      color: #555;
+      line-height: 1.5;
+    }
+    .notes-list li {
+      list-style: none;
+      margin-bottom: 8px;
+      padding-left: 22px;
+      position: relative;
+    }
+
+    .notes-list li::before {
+      content: "➤";                 /* magenta arrow */
+      position: absolute;
+      left: 0;
+      color: #e20074;               /* T‑Systems magenta */
+      font-weight: bold;
+    }
+
+
+    h1 { font-size:24px; font-weight:800; text-align:center; margin:0 0 12px; }
+    .magenta-title {
+      color: #e20074;        /* Telekom Magenta */
+      font-weight: 800;
+    }
+    .grid { display:grid; gap:16px; }
+    label { font-weight:600; display:block; }
+    select, input { width:100%; margin-top:6px; padding:10px 12px; border:1px solid #d1d5db; border-radius:10px; font-size:14px; background:#fff; max-width: 100%; box-sizing: border-box;}
+    .row { display:grid; grid-template-columns: 1fr 1fr; gap:12px; }
+    .btn { display:inline-block; width:100%; padding:12px; border:none; border-radius:12px; font-weight:700; font-size:14px; cursor:pointer; }
+    .btn-primary { background:#e20074; color:#fff; }
+    .btn-secondary { background:#6b7280; color:#fff; }
+    .result { margin-top:16px; background:#f9fafb; border:1px solid #e5e7eb; border-radius:12px; padding:16px; }
+    .result h2 { margin:0 0 12px; font-size:16px; font-weight:800; }
+    .muted { color:#6b7280; font-size:12px; }
+    footer { text-align:center; font-size:12px; color:#6b7280; padding:8px 0 0; }
+
+    /* Table styling */
+    table { width:100%; border-collapse: collapse; background:#fff; border-radius:10px; overflow:hidden; }
+    thead th { background:#f3f4f6; text-align:left; padding:10px; font-weight:700; font-size:15px; border-bottom:1px solid #e5e7eb; }
+    tbody td { padding:10px; border-bottom:1px solid #f1f5f9; font-size:15px; }
+    tbody tr:last-child td { border-bottom:none; }
+    .num { text-align:left; font-weight:700; }
+    .subtle { color:#6b7280; font-size:14px; }
+  </style>
+</head>
+<body>	
+<header class="global-header">
+  <img src="Tlogo.jpg" alt="T‑Systems" class="t-logo">
+</header>
+<div class="main-area">
+  <div class="container">
+    <div class="card">
+      <div class="card-body">
+        <h1 class="magenta-title">WFO Compliance Tool</h1>
+
+        <div class="grid">
+          <!-- Location selector -->
+          <div>
+            <label for="location">Select Location</label>
+            <select id="location">
+              <option value="Pune">Pune</option>
+              <option value="Bangalore">Bangalore</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="month">Select Month</label>
+            <select id="month"></select>
+          </div>
+
+          <div>
+            <label for="leave">Total Leave Taken</label>
+            <input id="leave" type="text" inputmode="decimal" value="0" />
+			<div id="leaveError" style="color:#b91c1c; font-size:12px; margin-top:6px; display:none;"></div>
+          </div>
+
+          <div class="row">
+            <button class="btn btn-primary" id="calcBtn">Calculate</button>
+            <button class="btn btn-secondary" id="resetBtn">Reset</button>
+          </div>
+        </div>
+
+        <div id="result" class="result" style="display:none;"></div>
+        <div class="additional-notes">
+          <h2>Additional Notes</h2>
+          <ul class="notes-list">
+            <li>Actual physical presence in the office is considered for WFO compliance (minimum 6 hours).</li>
+            <li>Approved leave days are deducted from the total working days which is the base of the calculation.</li>
+            <li>Out Duty / Field Duty / Shortfall Hours are considered as WFO.</li>
+            <li><strong>Special Cases:</strong> Maternity cases, special WFH requests (medical), non-general shift employees are all considered WFO compliant by default — provided they are logged in the system in-time, every-time.</li>
+            <li><strong>Public Holidays- considering working days (Applicable to Pune & Bangalore):</strong><br>
+              26 January – <strong>Republic Day</strong><br>
+              1 May – <strong>Labour Day</strong><br>
+              2 October – <strong>Gandhi Jayanti</strong><br>
+              These holidays are excluded from working‑day calculations.
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+ </div>
+<footer class="global-footer">
+  <div>© 2026 T-Systems ICT India Pvt. Ltd.</div>
+  <div class="footer-right">Version: 1.0</div>
+</footer>
+
+  <script>
+    // =========================
+    // Configuration
+    // =========================
+
+    // Working days per location (Bangalore currently same as Pune; update as needed)
+    const workingDaysByLocation = {
+      Pune: {
+        January: 21, February: 20, March: 22, April: 22,
+        May: 20, June: 22, July: 23, August: 21,
+        September: 22, October: 21, November: 21, December: 23,
+      },
+      Bangalore: {
+        // Copy of Pune for now — customize any month as needed
+        January: 21, February: 20, March: 22, April: 22,
+        May: 20, June: 22, July: 23, August: 21,
+        September: 22, October: 21, November: 21, December: 23,
+      }
+    };
+
+    const complied = 8;
+
+    // =========================
+    // DOM Elements
+    // =========================
+    const locationSel = document.getElementById('location');
+    const monthSel = document.getElementById('month');
+    const leaveInput = document.getElementById('leave');
+    const calcBtn = document.getElementById('calcBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const resultBox = document.getElementById('result');
+
+    // =========================
+    // Utilities
+    // =========================
+    function formatNum(n) {
+      return Number(n.toFixed(2));
+    }
+
+    // Round up only if there is any decimal part (7.0 -> 7, 7.1 -> 8)
+    function ceilIfDecimal(n) {
+      return Number.isInteger(n) ? n : Math.ceil(n);
+    }
+
+    function getCurrentWorkingDays() {
+      const loc = locationSel.value;
+      return workingDaysByLocation[loc];
+    }
+
+    function populateMonths() {
+      const workingDays = getCurrentWorkingDays();
+      const months = Object.keys(workingDays);
+
+      // Preserve current month if possible
+      const prev = monthSel.value;
+
+      monthSel.innerHTML = '';
+      months.forEach(m => {
+        const opt = document.createElement('option');
+        opt.value = m;
+        opt.textContent = m;
+        monthSel.appendChild(opt);
+      });
+
+      // Restore previous selection if exists, else default to January
+      monthSel.value = months.includes(prev) ? prev : 'January';
+    }
+
+    // =========================
+    // Initial Load
+    // =========================
+    populateMonths();
+    locationSel.value = 'Pune';
+    monthSel.value = 'January';
+
+    // Re-populate months when location changes
+    locationSel.addEventListener('change', () => {
+      populateMonths();
+      // Clear results on location change
+      resultBox.style.display = 'none';
+      resultBox.innerHTML = '';
+    });
+
+	// --- Helper: get total working days for current selection ---
+	function currentTotalWorkingDays() {
+	const workingDays = getCurrentWorkingDays();
+	const month = monthSel.value;
+	return workingDays[month];
+	}
+	
+	// --- Show/hide error message under the field ---
+	function showLeaveError(msg) {
+	const box = document.getElementById('leaveError');
+	if (!msg) {
+		box.style.display = 'none';
+		box.textContent = '';
+	} else {
+		box.style.display = 'block';
+		box.textContent = msg;
+	}
+	}
+	
+	// --- Core validator: returns true if valid; shows message if invalid ---
+	function validateLeaveAgainstMax() {
+	const raw = leaveInput.value.trim();
+	if (raw === '') { showLeaveError('Please enter leave days.'); return false; }
+	
+	const leaveVal = Number(raw);
+	if (Number.isNaN(leaveVal)) {
+		showLeaveError('Please enter a valid number (e.g., 0, 1, 1.5).');
+		return false;
+	}
+	if (leaveVal < 0) {
+		showLeaveError('Leave taken cannot be negative.');
+		return false;
+	}
+	
+	const maxDays = currentTotalWorkingDays();
+	if (leaveVal > maxDays) {
+		showLeaveError(`Leave cannot exceed total working days for ${monthSel.value} (${maxDays}).`);
+		return false;
+	}
+	
+	// Optional: enforce up to 4 decimals (already enforced on input)
+	const parts = raw.split('.');
+	if (parts[1] && parts[1].length > 4) {
+		showLeaveError('Please limit to at most 4 decimal places.');
+		return false;
+	}
+	
+	showLeaveError('');
+	return true;
+	}
+	
+    // =========================
+    // Input Leave validation
+    // =========================
+	// Allow only numbers with up to four decimal places
+	leaveInput.addEventListener("keydown", (e) => {
+	const allowedControl = [
+		"Backspace", "Delete", "Tab", "Escape", "Enter",
+		"ArrowLeft", "ArrowRight", "Home", "End"
+	];
+	
+	const isShortcut =
+		(e.ctrlKey || e.metaKey) &&
+		["a", "c", "v", "x", "z", "y"].includes(e.key.toLowerCase());
+	
+	const isDigit = /^\d$/.test(e.key);
+	const isDot = e.key === ".";
+	
+	// Allow controls, shortcuts, digits
+	if (allowedControl.includes(e.key) || isShortcut || isDigit) return;
+	
+	// Allow dot only once
+	if (isDot) {
+		if (leaveInput.value.includes(".")) e.preventDefault();
+		return;
+	}
+	
+	// Block ALL else (e, E, +, -, etc.)
+	e.preventDefault();
+	});
+	
+	// Handle paste safely — keep only digits + dot, max 4 decimals
+	leaveInput.addEventListener("paste", (e) => {
+	e.preventDefault();
+	let text = (e.clipboardData || window.clipboardData).getData("text");
+	
+	// Remove invalid characters
+	text = text.replace(/[^0-9.]/g, "");
+	
+	// Only one dot allowed
+	const parts = text.split(".");
+	if (parts.length > 2) {
+		text = parts[0] + "." + parts.slice(1).join("");
+	}
+	
+	// Limit to 4 decimals if present
+	if (text.includes(".")) {
+		const [intPart, decPart] = text.split(".");
+		text = intPart + "." + decPart.substring(0, 4);
+	}
+	
+	// Insert sanitized text at caret
+	const start = leaveInput.selectionStart;
+	const end = leaveInput.selectionEnd;
+	const current = leaveInput.value;
+	
+	leaveInput.value =
+		current.slice(0, start) + text + current.slice(end);
+	
+	const newPos = start + text.length;
+	leaveInput.setSelectionRange(newPos, newPos);
+	});
+	
+	// Also enforce the 4-decimal rule when user finishes typing (optional but safe)
+	leaveInput.addEventListener("blur", () => {
+	let val = leaveInput.value;
+	
+	// Remove invalid chars
+	val = val.replace(/[^0-9.]/g, "");
+	
+	// Enforce one dot
+	const parts = val.split(".");
+	if (parts.length > 2) {
+		val = parts[0] + "." + parts.slice(1).join("");
+	}
+	
+	// Limit decimals to max 4
+	if (val.includes(".")) {
+		const [intPart, decPart] = val.split(".");
+		val = intPart + "." + decPart.substring(0, 4);
+	}
+	
+	// If ends with dot, remove it (e.g., "5.")
+	if (val.endsWith(".")) {
+		val = val.slice(0, -1);
+	}
+	
+	leaveInput.value = val;
+	});
+
+    // =========================
+    // Calculate
+    // =========================
+    calcBtn.addEventListener('click', () => {
+      const location = locationSel.value;
+      const workingDays = getCurrentWorkingDays();
+
+      const month = monthSel.value;
+      const totalWorking = workingDays[month];
+      const leaveVal = Number(leaveInput.value);
+
+      if (Number.isNaN(leaveVal)) {
+        alert('Please enter a valid number for total leave taken.');
+        return;
+      }
+      if (leaveVal < 0) {
+        alert('Leave taken cannot be negative.');
+        return;
+      }
+      if (leaveVal > totalWorking) {
+        alert('Leave taken cannot exceed total working days for the month.');
+        return;
+      }
+
+      const thresholdRatio = complied / totalWorking; // e.g., 8/21
+      const thresholdPercent = formatNum(thresholdRatio * 100);
+
+      // Raw values
+      const actualWorkingRaw = totalWorking - leaveVal;
+      const compulsoryRaw = thresholdRatio * actualWorkingRaw;
+
+      // Apply "ceil if decimal" rule
+      const actualWorking = ceilIfDecimal(actualWorkingRaw);
+      const compulsory = ceilIfDecimal(compulsoryRaw);
+
+      // Build table result
+      resultBox.style.display = 'block';
+      resultBox.innerHTML = `
+        <h2>Work From Office Calculation</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Category</th>
+              <th>Calculated </th>
+              <th>Reference Info</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Location</td>
+              <td>${location}</td>
+              <td></td>
+            </tr>
+            <tr>
+              <td>Month</td>
+              <td>${month}</td>
+              <td></td>
+            </tr>
+            <tr>
+              <td>Total Working Days</td>
+              <td>${totalWorking}</td>
+              <td></td>
+            </tr>
+            <tr>
+              <td>Complied Days</td>
+              <td>${complied}</td>
+              <td></td>
+            </tr>
+            <tr>
+              <td>Threshold</td>
+              <td>${thresholdPercent}%</td>
+              <td class="subtle"> 8 / ${totalWorking}</td>
+            </tr>
+            <tr>
+              <td>Actual Working Days</td>
+              <td>${actualWorking}</td>
+              <td class="subtle">${formatNum(actualWorkingRaw)} ( ${totalWorking} − ${leaveVal})</td>
+            </tr>
+            <tr>
+              <td><strong>Compulsory WFO Days</strong></td>
+              <td class="num">${compulsory}</td>
+              <td class="subtle">${formatNum(compulsoryRaw)} ( ${thresholdPercent}% of ${formatNum(actualWorkingRaw)})</td>
+            </tr>
+          </tbody>
+        </table>
+      `;
+    });
+
+    // =========================
+    // Reset
+    // =========================
+    resetBtn.addEventListener('click', () => {
+      leaveInput.value = '0';
+      locationSel.value = 'Pune';
+      populateMonths();
+      monthSel.value = 'January';
+      resultBox.style.display = 'none';
+      resultBox.innerHTML = '';
+    });
+  </script>
+</body>
+</html>
